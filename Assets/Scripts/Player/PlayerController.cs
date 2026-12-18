@@ -92,7 +92,11 @@ namespace CalHacks
         {
             if (onJump != null) GameInput.Jump.performed -= onJump;
             onJump = null;
+            RideContacts.Sync(controller, null);
         }
+
+        // Before each physics step: the ride B is on mustn't collide with B (see RideContacts).
+        void FixedUpdate() => RideContacts.Sync(controller, riding);
 
         void Update()
         {

@@ -17,6 +17,8 @@ namespace CalHacks
         MaterialPropertyBlock highlightBlock;
         Vector3 spawnPosition;
         Quaternion spawnRotation;
+        static PhysicsMaterial wheels;
+        bool rolling;
 
         // Andy's vehicle fallback uses whole words, so "carpet" and "cartoon" remain ordinary shapes.
         public static bool IsVehicleName(string name)
@@ -174,8 +176,26 @@ namespace CalHacks
             Physics.SyncTransforms();
             active = false;
             held = false;
+            SetRolling(false);
             nextUseAt = Time.time + .4f;
             Subtitles.ShowNow("Your invention fell! It's back where you built it. Try again or redraw it.", 3f);
+        }
+
+        // Wheels roll rather than slide. Ground friction under a 3 kg vehicle carrying B's 6 kg brakes it at about
+        // 18 m/s², more than a roll motor usually pushes, so a ridden car sat still. It has none while the motor drives,
+        // and gets it back when the motor stops, so the vehicle still comes to rest.
+        void SetRolling(bool on)
+        {
+            if (rolling == on) return;
+            rolling = on;
+            if (on && wheels == null)
+                wheels = new PhysicsMaterial("Rolling wheels")
+                {
+                    dynamicFriction = 0f,
+                    staticFriction = 0f,
+                    frictionCombine = PhysicsMaterialCombine.Minimum,
+                };
+            foreach (var collider in GetComponentsInChildren<Collider>()) collider.sharedMaterial = on ? wheels : null;
         }
 
         void FixedUpdate()
@@ -187,6 +207,7 @@ namespace CalHacks
                 return;
             }
             var powered = active && Time.time < poweredUntil && (!HoldMode || held);
+            SetRolling(roll != null && (powered || roll.Activation == Activation.Always));
             if (active && !powered)
             {
                 active = false;

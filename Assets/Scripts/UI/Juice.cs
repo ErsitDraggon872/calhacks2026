@@ -214,15 +214,30 @@ namespace CalHacks
             var particles = NewBurst("Win confetti", at, 3f);
             var main = particles.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 8f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.1f, 0.2f);
+            // Seen from ~15 m on a projector, so scraps of paper rather than specks: roughly 3-5% of the screen's height.
+            main.startSpeed = new ParticleSystem.MinMaxCurve(3f, 5.5f);
+            main.startSize3D = true;
+            main.startSizeX = new ParticleSystem.MinMaxCurve(0.32f, 0.5f);
+            main.startSizeY = new ParticleSystem.MinMaxCurve(0.18f, 0.3f);
+            main.startSizeZ = 1f;
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             main.gravityModifier = 0.6f;
+            // Full size for most of their flight, shrinking away only at the end.
+            var fade = particles.sizeOverLifetime;
+            fade.size = new ParticleSystem.MinMaxCurve(1f,
+                new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.75f, 1f), new Keyframe(1f, 0f)));
             var shape = particles.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 35f;
-            shape.radius = 0.2f;
+            shape.angle = 55f;
+            shape.radius = 0.3f;
             shape.rotation = new Vector3(-90f, 0f, 0f); // the cone opens upward
+            // The flag stands by the level's right-hand wall: drift the scraps back over the ledge, where they're seen.
+            var drift = particles.velocityOverLifetime;
+            drift.enabled = true;
+            drift.space = ParticleSystemSimulationSpace.World;
+            drift.x = new ParticleSystem.MinMaxCurve(-2f, -0.6f);
+            drift.y = new ParticleSystem.MinMaxCurve(0f, 0f);
+            drift.z = new ParticleSystem.MinMaxCurve(0f, 0f);
             var spin = particles.rotationOverLifetime;
             spin.enabled = true;
             spin.z = new ParticleSystem.MinMaxCurve(-6f, 6f);
